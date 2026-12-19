@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.db.models import F
 from django.utils import timezone
 
 from rest_framework import status, viewsets
