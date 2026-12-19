@@ -37,7 +37,7 @@ def send_dm(request, user_slug):
     body = request.data.get('body', '')
 
     # Intercept: If the sender email belongs to a registered student, route to ChatThread automatically
-    registered_user = CustomUser.objects.filter(email=sender_email).first()
+    registered_user = CustomUser.objects.filter(email__iexact=sender_email.strip()).first() if sender_email else None
     if registered_user:
         thread = ChatThread.objects.create(
             student=registered_user,
@@ -187,7 +187,7 @@ def inbox(request):
     for item in data:
         email = item.get('sender_email', '')
         try:
-            registered_user = CustomUser.objects.get(email=email)
+            registered_user = CustomUser.objects.get(email__iexact=email)
             item['sender_is_registered'] = True
             item['sender_user_id'] = registered_user.id
             item['sender_role'] = registered_user.role

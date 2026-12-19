@@ -32,7 +32,7 @@ def subscribe(request, user_slug):
     notify_preference = serializer.validated_data.get('notify_preference', 'available')
 
     # Intercept: If email belongs to registered user, use StudentInterest
-    registered_user = CustomUser.objects.filter(email=email).first()
+    registered_user = CustomUser.objects.filter(email__iexact=email.strip()).first()
     if registered_user:
         interest, created = StudentInterest.objects.get_or_create(
             student=registered_user,
@@ -189,7 +189,7 @@ def manage_subscriptions(request):
     if not email:
         return Response({'error': 'Email is required.'}, status=status.HTTP_400_BAD_REQUEST)
 
-    registered_user = CustomUser.objects.filter(email=email).first()
+    registered_user = CustomUser.objects.filter(email__iexact=email.strip()).first()
     action = request.data.get('action', 'fetch')
 
     if action == 'fetch':
@@ -339,7 +339,7 @@ def request_manage_link(request):
         return Response({'error': 'Email is required.'}, status=status.HTTP_400_BAD_REQUEST)
 
     # Check if there are any active objects for this email
-    registered_user = CustomUser.objects.filter(email=email).first()
+    registered_user = CustomUser.objects.filter(email__iexact=email.strip()).first()
     has_sub = StatusSubscription.objects.filter(email=email).exists()
     has_dm = DirectMessage.objects.filter(sender_email=email).exists()
     
